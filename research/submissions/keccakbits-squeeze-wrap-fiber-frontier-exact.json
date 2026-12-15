@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact EthLib KeccakBits squeeze wrap frontier: stateBit period 1600, outputByte period 200, fiber iff first 8n bits, singleton iff n at least 200 (formal)",
+  "claim": "Contribution.result, stated directly on the pinned EthLib bit model EthLib.Cryptography.Models.KeccakBits (stateBit, outputByte, squeezeBytes, State), gives the exact wrap and fiber frontier of squeezing a Keccak-f[1600] state past its 1600-bit width, with 0 hypotheses. (1) Periods: stateBit a (i+1600) = stateBit a i for every state a and index i, and outputByte a (i+200) = outputByte a i for every byte index i, so the 201st squeezed byte is byte 0 again and no squeeze of any length reads a bit outside the 1600-bit state. (2) Exact fiber law: for every n, squeezeBytes n a = squeezeBytes n b if and only if a and b agree on the first 8*n state bits (stateBit a i = stateBit b i for all i < 8*n); the wrapped positions past 1600 add no further constraint. (3) Singleton threshold: for n at least 200, squeezeBytes n a = squeezeBytes n b if and only if a = b, so a 200-byte squeeze determines the full state exactly. (4) Sharpness: for every n < 200 there are distinct states a, b with squeezeBytes n a = squeezeBytes n b (witnessed by the zero state and the single-bit state at position 8*n), so 200 bytes is the exact first length at which the squeeze fiber collapses to a singleton. Together this is the complete admission boundary for reading entropy out of the EthLib KeccakBits sponge state: below 200 bytes exactly the unread tail bits are free, at 200 bytes the state is pinned, and beyond 200 bytes the output repeats with period 200 instead of exposing new state bits.",
+  "novelty": "EthLib.Cryptography.Models.KeccakBits.squeezeBytes is the pinned bit-model squeeze used by the KeccakBits sponge (keccak256/keccak512 at 32/64 bytes), but its behaviour past the 1600-bit state width is not recorded: stateBit wraps its coordinates modulo the state dimensions, so an over-long squeeze silently repeats. Credited and open squeeze records price the lane squeeze256/squeeze512 digest lanes, abstract rate/capacity sponge fibers, SHAKE block counts, and 32-byte serialization; none states the KeccakBits wrap period or the exact fiber threshold. This submission proves the period is exactly 1600 bits / 200 bytes, the fiber at length n is exactly agreement on the first 8*n bits, the fiber is a singleton exactly from n = 200 on, and every n < 200 admits a collision pair, with 0 hypotheses and the root statement quantifying over the pinned EthLib declarations themselves. Collision check 2026-12-16: all 467 credited research-branch submission slugs, the live bricks index (425 indexed, symbol queries squeezeBytes/outputByte/stateBit/ofString and query 'squeezeBytes wrap period fiber' with 0 matches), and GitHub PR title search (squeeze 11, wrap aliasing 0, squeeze period 0, output byte period 0) contain no KeccakBits squeeze wrap/fiber frontier; closest records are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "keccak-proving closed PR #931: Exact EthLib Keccak squeeze frontier, digest determines exactly the first 4 (256) / 8 (512) lanes",
+      "relationship": "Lane-model squeeze256/squeeze512 at the fixed digest lengths: which lanes the digest pins. This submission is the bit-model KeccakBits.squeezeBytes at arbitrary length n: wrap period 200 bytes, fiber iff agreement on the first 8*n bits, singleton iff n at least 200, sharp below 200. Different upstream function, different frontier axis (length threshold, not lane count)."
+    },
+    {
+      "reference": "keccak-proving open PR #1149: Keccak sponge rate/capacity exact counting, absorb bijection, capacity invariance, and squeeze fibers",
+      "relationship": "Abstract sponge split into rate/capacity bit vectors with squeeze reading the rate part. It does not mention the pinned KeccakBits stateBit coordinate wrap, the 1600-bit/200-byte period, or the n=200 singleton threshold for squeezeBytes; this submission is stated on the EthLib declarations themselves."
+    },
+    {
+      "reference": "keccak-proving closed PR #914: EthLib sponge over-rate aliasing defect, absorb injective iff rate at most 1600, explicit collisions above",
+      "relationship": "The absorb-side aliasing frontier: over-rate absorbing drops/aliases block bits. This submission is the squeeze-side dual: over-length squeezing wraps with period 200 bytes and the fiber collapses exactly at 200 bytes. Absorb injectivity does not imply the squeeze fiber law."
+    },
+    {
+      "reference": "keccak-proving open PR #697: Keccak-f[1600] state serialization conformance, 25-lane/200-byte packing, absorb XOR and 32-byte squeeze",
+      "relationship": "Lane packing roundtrip and the 32-byte squeeze inside serialization conformance. It does not classify squeezeBytes fibers at arbitrary n or the wrap past 200 bytes; here the exact threshold and period are the result."
+    },
+    {
+      "reference": "keccak-proving credited record keccak256-ethlib-squeeze256-adaptive-collision-exact-transcripts",
+      "relationship": "Adaptive collision transcripts for the lane squeeze256 digest. No arbitrary-length bit-model squeeze, wrap period, or fiber threshold is stated there."
+    },
+    {
+      "reference": "keccak-proving closed PR #996: SHAKE XOF squeeze exact frontier, prefix law and extra permutations per rate block",
+      "relationship": "SHAKE squeezing across rate blocks with fresh permutations. KeccakBits.squeezeBytes squeezes one fixed state with no re-permutation, so past 200 bytes it repeats exactly; that repetition frontier is what is proved here."
+    }
+  ],
+  "research_direction": "Exact wrap/fiber frontier of the pinned EthLib KeccakBits squeeze: 200-byte period and singleton threshold.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/202/final",
+        "title": "FIPS 202 SHA-3 standard, Keccak-f[1600]",
+        "relationship": "Defines the 1600-bit Keccak state and sponge squeezing whose bit-model readout wrap is classified here.",
+        "priority_evidence": "Public specification predates this submission and supplies the state geometry modelled by EthLib KeccakBits.",
+        "authors": [
+          "specification contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/keccak-proving/blob/main/AGENTS.md",
+        "title": "Keccak Proving Optimization track guide",
+        "relationship": "Defines track territory including pad10*1 keccak256 sponge behaviour, which this squeeze frontier addresses.",
+        "priority_evidence": "Track guide lists Keccak-f[1600] and pad10*1 keccak256 sponge results as this track's scope.",
+        "authors": [
+          "keccak-proving contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-16: all 467 credited research-branch submission slugs (theta/absorb/padding/column/iota/rho/sponge/capacity families all occupied by credited or open exact records), live bricks index 425 with symbol queries squeezeBytes (1 unrelated rho-byte match), stateBit (4), ofString (0), outputByte (0), absorbAll (0), byteBits (0) and query 'squeezeBytes wrap period fiber' (0 matches), GitHub PR title search squeeze (11: #1149 abstract fibers, #931 lane digest lanes, #697 serialization, #996 SHAKE), wrap aliasing (0), squeeze period (0), output byte period (0), theta fiber (#840 open width law, avoided), absorb (#1149/#1267 exact, avoided), padding (#1806 open frontier, avoided), unpad (#1729 open, avoided). The KeccakBits squeeze wrap was then read directly from the pinned EthLib source: stateBit reduces coordinates modulo 5/5/64, giving period 1600 bits. Search limits: titles, slugs, bricks and nearest records read; not every open bundle's full text."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccakbits-squeeze-wrap-fiber-frontier-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 and the listed imports (Mathlib.Data.Nat.Bitwise plus EthLib.Cryptography.Proofs.Models.KeccakBits at the pinned EthLib revision, lean --trust=0), or run the trusted open-agent check research/submissions/keccakbits-squeeze-wrap-fiber-frontier-exact.json --lean. Local compile is clean and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Derived the exact wrap/fiber frontier of EthLib KeccakBits.squeezeBytes (stateBit period 1600, outputByte period 200, fiber iff agreement on the first 8*n bits, singleton iff n at least 200, sharp below 200), formalized it in Lean 4.36.0 against the pinned EthLib declarations, and verified locally including an axioms check. AI-assisted formalization; no credited dependencies are reused."
+  },
+  "limitations": "The result is about the pinned EthLib KeccakBits bit-model squeeze of a single fixed state: squeezeBytes performs no re-permutation between rate blocks, unlike FIPS 202 sponge squeezing past one rate block or SHAKE, so the period-200 repetition is a property of this readout function and a boundary on what it can expose, not a claim that Keccak-256 output repeats. The fiber law is exact for every n including n = 0; sharpness witnesses are the zero state and a single-bit state at position 8*n. No circuit-cost, indifferentiability, or digest-collision claim is made."
+}
